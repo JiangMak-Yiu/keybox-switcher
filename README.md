@@ -27,6 +27,21 @@
 - 密钥库和配置存在 `/data/adb/keybox_switcher`，覆盖安装不会清空
 - webroot 是安装时解压的静态文件，升级后要覆盖安装一次才会生效
 
+## 更新检测
+
+`module.prop` 里带 `updateJson` 字段，指向本仓库的 `update.json`：
+
+- `update.json` 的 `versionCode` 大于设备上已装版本时，KernelSU / Magisk 的模块页会显示可更新
+- 点更新后直接下载 `zipUrl` 指向的 Release 资产
+
+发新版要改三处，漏一处就检测不到：
+
+1. `module.prop` 里的 `version` 和 `versionCode`（`versionCode` 必须递增）
+2. `update.json` 里的 `version` / `versionCode` / `zipUrl`
+3. 打新 tag 发 Release，把 zip 传上去
+
+国内网络拉 `raw.githubusercontent.com` 常常失败，读不到就当成没有更新。要稳就把 `updateJson` 换成自己的镜像地址（同一份 JSON 放到自己站点上即可，字段格式不变）。
+
 ## 版本
 
 - v2.0 — 当前版本
