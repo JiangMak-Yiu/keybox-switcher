@@ -29,18 +29,18 @@
 
 ## 更新检测
 
-`module.prop` 里带 `updateJson` 字段，指向自建镜像 `https://key.江江.com/keybox/update.json`（GitHub 上这份 `update.json` 是同一套字段的备份，国内直连 GitHub 太慢才走镜像）：
+`module.prop` 里带 `updateJson` 字段，指向本仓库的 `update.json`：
 
 - `update.json` 的 `versionCode` 大于设备上已装版本时，KernelSU / Magisk 的模块页会显示可更新
-- 点更新后直接从镜像下载 zip，不经过 GitHub
+- 点更新后直接下载 `zipUrl` 指向的 Release 资产
 
 发新版要改三处，漏一处就检测不到：
 
 1. `module.prop` 里的 `version` 和 `versionCode`（`versionCode` 必须递增）
-2. `update.json` 里的 `version` / `versionCode` / `zipUrl`（镜像和 GitHub 两份都要改）
-3. 打新 tag 发 Release，把 zip 同时传到 Release 和镜像目录
+2. `update.json` 里的 `version` / `versionCode` / `zipUrl`
+3. 打新 tag 发 Release，把 zip 传上去
 
-镜像地址能换成任何能直接给 JSON 的地方，字段格式不变。
+国内网络拉 `raw.githubusercontent.com` 常常失败，管理器会把「拉不到」当成「没有更新」，不会报错。需要的话把 `updateJson` 换成能直连的镜像地址，字段格式不变。
 
 ## 版本
 
