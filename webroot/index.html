@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>Keybox Switcher</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+
+  <header class="head">
+    <div class="brand"><span class="mark"></span>KEYBOX<span class="brand-sub">SWITCHER</span></div>
+    <h1>Keybox Switcher</h1>
+    <p class="sub">Pick a keybox and hot-swap it into Oh My Keymint</p>
+  </header>
+
+  <div id="banner" class="banner" hidden></div>
+
+  <!-- 首页 -->
+  <section class="panel is-on" data-panel="home">
+    <div class="card">
+      <div class="card-head">
+        <h2>当前状态</h2>
+        <button class="ghost" id="btnStatus">刷新</button>
+      </div>
+      <div id="statusBody" class="status-body">
+        <div class="skeleton"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 密钥 -->
+  <section class="panel" data-panel="keys">
+    <div class="filterbar" id="filterbar" role="tablist">
+      <button class="ftab is-on" data-filter="yuri" role="tab">Yurii Key</button>
+      <button class="ftab" data-filter="meow" role="tab">MeowDump</button>
+      <button class="ftab" data-filter="jiang" role="tab">江江仓库</button>
+    </div>
+
+    <div class="toolbar">
+      <button class="ghost" id="btnUpload">上传 keybox.xml</button>
+      <button class="ghost" id="btnRefresh">刷新</button>
+    </div>
+
+    <div class="card" id="onlineCard">
+      <div class="card-head">
+        <h2 id="srcName">Yurii Key</h2>
+        <button class="btn-mini" id="btnFetch">获取</button>
+      </div>
+      <div class="src-note" id="srcNote"></div>
+      <div id="fileList" class="list">
+        <div class="empty">正在读取…</div>
+      </div>
+    </div>
+
+    <div id="detail" class="detail" hidden></div>
+
+    <div class="apply-row" id="applyRow" hidden>
+      <div class="apply-info">
+        <span class="apply-label">已选</span>
+        <span class="mono apply-name" id="applyName"></span>
+      </div>
+      <button class="primary" id="btnApply" disabled>应用并替换</button>
+    </div>
+  </section>
+
+  <!-- 设置 -->
+  <section class="panel" data-panel="config">
+    <div class="card">
+      <div class="card-head"><h2>替换目标</h2></div>
+      <div class="field">
+        <label for="targetDir">目标目录</label>
+        <input id="targetDir" type="text" spellcheck="false" autocomplete="off" autocapitalize="off">
+      </div>
+      <div class="field-note">
+        <span class="mono">文件名固定 keybox.xml</span>
+      </div>
+      <div class="path-preview mono" id="targetPreview"></div>
+      <label class="switch-row">
+        <span>
+          同时写入运行时文件
+          <code class="mono">/data/misc/keystore/omk/keybox.xml</code>
+          <em>立即生效，无需重启</em>
+        </span>
+        <input type="checkbox" id="syncToggle" checked>
+      </label>
+      <p class="warn">切换 keybox 等于更换密钥身份，旧身份下创建的密钥可能被回收，部分应用需要重新登录。</p>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h2>自动更新</h2>
+        <button class="ghost" id="btnAutoCheck">立即检查</button>
+      </div>
+      <label class="switch-row auto-switch">
+        <span>
+          启用自动更新
+          <em>开机后后台按间隔拉取渠道最新 keybox</em>
+        </span>
+        <input type="checkbox" id="autoToggle" checked>
+      </label>
+      <div class="seg-row">
+        <span class="seg-label">检查间隔</span>
+        <div class="seg" id="autoHours">
+          <button data-h="12">12h</button>
+          <button data-h="24">24h</button>
+          <button data-h="48" class="is-on">48h</button>
+          <button data-h="72">72h</button>
+        </div>
+      </div>
+      <div id="autoInfo" class="status-body"></div>
+    </div>
+
+  </section>
+
+  <div class="spacer"></div>
+</div>
+
+<nav class="nav" id="nav" role="tablist">
+  <button class="nav-item is-on" data-tab="home" role="tab">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5"/><path d="M6 9.5V20h12V9.5"/><path d="M10 20v-5h4v5"/></svg>
+    <span>首页</span>
+  </button>
+  <button class="nav-item" data-tab="keys" role="tab">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8.5" cy="8.5" r="3.5"/><path d="M11 11l8 8"/><path d="M16.5 16.5l2-2"/><path d="M14.5 14.5l2-2"/></svg>
+    <span>密钥</span>
+  </button>
+  <button class="nav-item" data-tab="config" role="tab">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.03 1.56V21a2 2 0 1 1-4 0v-.11a1.7 1.7 0 0 0-1.11-1.56 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.56-1.03H3a2 2 0 1 1 0-4h.11A1.7 1.7 0 0 0 4.6 8.86a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.5a1.7 1.7 0 0 0 1-1.56V3a2 2 0 1 1 4 0v.11a1.7 1.7 0 0 0 1.03 1.56 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9v.09a1.7 1.7 0 0 0 1.56 1.03H21a2 2 0 1 1 0 4h-.11a1.7 1.7 0 0 0-1.49 1.03Z"/></svg>
+    <span>设置</span>
+  </button>
+</nav>
+
+<input type="file" id="filePicker" accept=".xml,text/xml,application/xml" hidden>
+
+<div class="modal" id="modal" hidden>
+  <div class="modal-card">
+    <h3 id="modalTitle">确认</h3>
+    <div id="modalBody" class="modal-body"></div>
+    <div class="modal-acts">
+      <button class="ghost" id="modalCancel">取消</button>
+      <button class="primary" id="modalOk">确认</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="core.js"></script>
+<script src="ui.js"></script>
+</body>
+</html>

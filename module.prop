@@ -1,0 +1,6 @@
+id=keybox_switcher
+name=Keybox Switcher
+version=2.0
+versionCode=11
+author=Jiang Qiuhan
+description=WebUI to pick, verify and hot-swap the keybox.xml used by Oh My Keymint. Online sources, X.509 checks (chain / key match / expiry / revocation), scheduled auto-update, custom target path. Switch takes effect instantly, no reboot.

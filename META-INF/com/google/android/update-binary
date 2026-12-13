@@ -1,0 +1,27 @@
+#!/sbin/sh
+
+umask 022
+
+ui_print() { echo "$1"; }
+
+OUTFD=$2
+ZIPFILE=$3
+
+mount /data 2>/dev/null
+
+if [ ! -f /data/adb/magisk/util_functions.sh ]; then
+  ui_print "*******************************"
+  ui_print " 需要 Magisk v20.4 及以上版本 "
+  ui_print "*******************************"
+  exit 1
+fi
+
+. /data/adb/magisk/util_functions.sh
+
+if [ "$MAGISK_VER_CODE" -lt 20400 ]; then
+  ui_print "! Magisk 版本过低，请升级后再安装"
+  exit 1
+fi
+
+install_module
+exit 0
